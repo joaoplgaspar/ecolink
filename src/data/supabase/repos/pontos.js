@@ -15,8 +15,8 @@ const SELECAO = '*, organizacao:organizacoes(nome, tipo, status), avaliacoes(not
 /** Mesmo formato de projetarPonto() do modo local. */
 export function projetarPonto(p) {
   const avaliacoes = (p.avaliacoes || []).filter((a) => a.verificada);
-  const r = reputacaoPonto({ avaliacoes });
   const org = p.organizacao;
+  const r = reputacaoPonto({ organizacao: org, avaliacoes });
   return {
     id: p.id,
     nome: p.nome,
