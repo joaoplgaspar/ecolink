@@ -62,11 +62,14 @@ export default function fonteDeDados(fonteEscolhida = 'local') {
     async resolveId(fonte, importador, opcoes) {
       if (fonte.startsWith(PREFIXO)) return VIRTUAL + fonte.slice(PREFIXO.length);
       if (!supabase || !importador || importador.startsWith('\0')) return null;
-      if (importador.startsWith(SUPA)) return null; // o próprio Supabase pode usar peças locais puras
+      if (path.normalize(importador).startsWith(SUPA + path.sep)) return null; // o próprio Supabase pode usar peças locais puras
       const r = await this.resolve(fonte, importador, { ...opcoes, skipSelf: true });
-      if (!r || !r.id.startsWith(DATA) || r.id.startsWith(SUPA)) return null;
-      const alternativo = path.join(SUPA, path.relative(DATA, r.id));
-      return existsSync(alternativo) ? alternativo : null;
+      if (!r) return null;
+      // Vite devolve caminhos com barras '/' mesmo no Windows.
+      const real = path.normalize(r.id);
+      if (!real.startsWith(DATA + path.sep) || real.startsWith(SUPA + path.sep)) return null;
+      const alternativo = path.join(SUPA, path.relative(DATA, real));
+      return existsSync(alternativo) ? alternativo.replaceAll('\\', '/') : null;
     },
     load(id) {
       if (!id.startsWith(VIRTUAL)) return null;

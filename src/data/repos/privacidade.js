@@ -120,6 +120,7 @@ export function exportar() {
         .filter((m) => m.usuario_id === u.id)
         .map((m) => ({ ponto: nomePonto(s, m.ponto_id), papel: m.papel, ativo: m.ativo, desde: m.desde })),
       bloqueios: s.bloqueios.filter((b) => b.autor_id === u.id).map((b) => ({ tipo: b.alvo_tipo, em: b.em })),
+      pontos_favoritos: s.favoritos.filter((f) => f.usuario_id === u.id).map((f) => nomePonto(s, f.ponto_id)),
       sessoes: s.sessoes
         .filter((x) => x.usuario_id === u.id)
         .map((x) => ({
@@ -224,6 +225,7 @@ export function excluirConta({ senha, confirmacao }) {
         Object.assign(m, { ativo: false, removido_em: em });
       for (const x of s.sessoes.filter((y) => y.usuario_id === u.id && !y.revogada_em)) x.revogada_em = em;
       s.bloqueios = s.bloqueios.filter((b) => b.autor_id !== u.id);
+      s.favoritos = s.favoritos.filter((f) => f.usuario_id !== u.id);
       s.notificacoes = s.notificacoes.filter((n) => n.usuario_id !== u.id);
       s.recuperacoes = (s.recuperacoes || []).filter((r) => r.usuario_id !== u.id);
       for (const c of s.convites.filter((x) => x.email === emailOriginal && !x.aceito_em && !x.cancelado_em))

@@ -28,7 +28,7 @@ No modo local, as regras rodam no navegador (uma simulação honesta). No Supaba
 6. **Relógio no servidor**: `pg_cron` chama `processar_prazos()` a cada minuto (expira solicitações e marca "não compareceu").
 7. A chave **`service_role` nunca vai para o front end nem para o repositório**. Um teste garante que nenhum módulo de `src/data/supabase` a usa.
 
-Tudo isso é provado por **61 testes pgTAP** (`supabase/tests/`), que entram como cada pessoa (como o PostgREST faz com o JWT) e tentam o que não podem.
+Essas regras têm **73 verificações pgTAP** (`supabase/tests/`), que entram como cada pessoa (como o PostgREST faz com o JWT) e tentam o que não podem.
 
 ---
 
@@ -78,9 +78,11 @@ Variáveis definidas no painel da Vercel têm prioridade sobre o arquivo:
 
 A integração da Vercel também pode criar `SUPABASE_SERVICE_ROLE_KEY`: o app nunca a lê (o Vite só expõe variáveis `VITE_`), então ela não chega ao navegador.
 
+**Atualização de um banco existente — pontos favoritos:** antes de publicar a branch que adiciona favoritos, aplique apenas a migração [`20261227205921_pontos_favoritos.sql`](../supabase/migrations/20261227205921_pontos_favoritos.sql) pelo fluxo de migrações ou pelo SQL Editor. Em um projeto novo, ela já faz parte de `1-instalar.sql`. Não rode novamente o instalador inteiro nem `2-dados-demo.sql` em produção. A tabela guarda só os vínculos entre a própria conta e o ponto, com RLS e escrita por RPC. Se a migração ainda não estiver disponível, a busca de pontos continua funcionando, mas os favoritos não podem ser carregados.
+
 ### 3. Provar a segurança sem Docker
 
-Os testes do banco rodam no **GitHub Actions** (que tem Docker): os jobs `banco` (61 testes pgTAP) e `e2e-supabase` (a jornada no navegador contra o Supabase) aparecem verdes num pull request. Na banca, dá para mostrar a aba **Checks** do PR e abrir `supabase/tests/01_seguranca_e_jornada.test.sql` para ler os casos ("Ana NÃO lança EcoPontos no próprio extrato", "ninguém opera a PRÓPRIA entrega"…).
+Os testes do banco rodam no **GitHub Actions** (que tem Docker): os jobs `banco` (73 testes pgTAP) e `e2e-supabase` (a jornada no navegador contra o Supabase) devem passar antes do merge. Na banca, dá para mostrar a aba **Checks** do PR e abrir `supabase/tests/01_seguranca_e_jornada.test.sql` para ler os casos ("Ana NÃO lança EcoPontos no próprio extrato", "ninguém opera a PRÓPRIA entrega"…).
 
 Ao vivo, no **SQL Editor**, dá para mostrar a RLS funcionando, entrando como a Ana. Primeiro, o que ela consegue ver (com os dados de demonstração: **12** das 63 entregas e os 10 lançamentos do extrato dela). O bloco roda inteiro numa transação só; a troca de papel não fica valendo depois:
 

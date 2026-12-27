@@ -10,6 +10,7 @@
 export * as auth from './auth';
 export * as usuarios from './usuarios';
 export * as pontos from './pontos';
+export * as favoritos from './favoritos';
 export * as coletas from './coletas';
 export * as avaliacoes from './avaliacoes';
 export * as resgates from './resgates';

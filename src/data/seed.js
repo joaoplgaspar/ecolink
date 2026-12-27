@@ -1211,6 +1211,7 @@ export function makeSeed({ agora = new Date(), semente = 2026 } = {}) {
     denuncias,
     sancoes,
     bloqueios: [],
+    favoritos: [],
     resgates,
     conversas,
     mensagens,
