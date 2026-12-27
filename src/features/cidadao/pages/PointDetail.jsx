@@ -17,6 +17,8 @@ import {
 import { pontos, avaliacoes, reputacao, bloqueios } from '@/data/repos';
 import { useQuery } from '@/hooks/useQuery';
 import { useMutation } from '@/hooks/useMutation';
+import { useFavoritos } from '@/hooks/useFavoritos';
+import BotaoFavorito from '@/components/BotaoFavorito.jsx';
 import { BotaoDenunciar } from '@/components/Denunciar.jsx';
 import { EmptyState, Carregando, ErroCarregar, MensagemErro } from '@/components/ui.jsx';
 import PontoInfo from '@/components/PontoInfo.jsx';
@@ -35,6 +37,7 @@ import { useConfirmar } from '@/components/Confirmacao.jsx';
 
 export default function PointDetail() {
   const { id } = useParams();
+  const favoritos = useFavoritos();
   const q = useQuery(
     () => Promise.all([pontos.obter(id), avaliacoes.listar(id), reputacao.doPonto(id), bloqueios.listar()]),
     [id],
@@ -96,6 +99,7 @@ export default function PointDetail() {
               </div>
             )}
             <div className="row wrap mt-3" style={{ gap: 10 }}>
+              <BotaoFavorito ponto={ponto} favoritos={favoritos} bloqueado={Boolean(bloqueio)} />
               {ponto.ativo && !bloqueio && (
                 <Link to={`/agendar/${ponto.id}`} className="btn btn-primary">
                   <CalendarPlus size={18} /> Agendar entrega
@@ -108,6 +112,12 @@ export default function PointDetail() {
                 <ExternalLink size={18} /> Abrir no mapa
               </a>
             </div>
+            <MensagemErro erro={favoritos.erro} />
+            {favoritos.erroCarga && (
+              <button className="btn btn-sm mt-1" onClick={favoritos.recarregar}>
+                Recarregar favoritos
+              </button>
+            )}
             <div className="row wrap mt-2" style={{ gap: 4 }}>
               <BotaoDenunciar
                 compacto

@@ -181,6 +181,13 @@ describe('migração v9 (chat real, equipe, estoque)', () => {
     expect(s.destinacoes).toEqual([]);
     expect(s.pontos[0].chat.respostas_rapidas.length).toBeGreaterThan(0);
     expect(s.seq.msg).toBeGreaterThanOrEqual(4);
-    expect(s.meta.schema_version).toBe(9);
+    expect(s.meta.schema_version).toBeGreaterThanOrEqual(9);
+  });
+});
+
+describe('migração v10 (favoritos)', () => {
+  it('acrescenta favoritos vazios sem perder os dados de uma conta existente', () => {
+    const s = { meta: { schema_version: 9 }, usuarios: [{ id: 1 }], pontos: [{ id: 1 }] };
+    expect(migrar(s)).toMatchObject({ meta: { schema_version: 10 }, favoritos: [], usuarios: [{ id: 1 }] });
   });
 });

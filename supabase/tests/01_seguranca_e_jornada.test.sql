@@ -11,7 +11,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(61);
+select plan(73);
 
 -- --------------------------------------------------------------- ajudantes --
 
@@ -249,6 +249,28 @@ select is((select papeis from public.perfis where id = pg_temp.u(999)), array['c
 
 select is((public.processar_prazos() ->> 'nao_compareceu')::int >= 1, true, 'o relógio marca "não compareceu" no dia seguinte…');
 select is((select status from public.coletas where id = 9003), 'nao_compareceu', '…e o código de entrega deixa de valer');
+
+-- ============================================================ 7. favoritos --
+select pg_temp.anonimo();
+select throws_ok('select public.definir_ponto_favorito(1, true)', '42501', null, 'anon não favorita');
+select throws_ok('select * from public.pontos_favoritos', '42501', null, 'anon não lê favoritos');
+reset role;
+select pg_temp.como(1);
+select is(public.definir_ponto_favorito(1, true), true, 'cidadão salva um ponto');
+select is(public.definir_ponto_favorito(1, true), true, 'salvar novamente é idempotente');
+select is((select count(*)::int from public.pontos_favoritos), 1, 'sem favoritos duplicados');
+select throws_ok('select public.definir_ponto_favorito(999999, true)', 'PT404', null, 'ponto inexistente não pode ser salvo');
+select throws_ok('insert into public.pontos_favoritos values (pg_temp.u(2), 1)', '42501', null, 'escrita direta proibida');
+reset role;
+select pg_temp.como(2);
+select is((select count(*)::int from public.pontos_favoritos), 0, 'outra conta não vê os favoritos');
+select is(public.definir_ponto_favorito(1, false), false, 'outra conta não remove favorito alheio');
+select is(public.definir_ponto_favorito(1, true), true, 'outra conta pode salvar o mesmo ponto');
+reset role;
+select pg_temp.como(1);
+select is((select count(*)::int from public.pontos_favoritos), 1, 'favorito original continua disponível');
+select is(public.definir_ponto_favorito(1, false), false, 'cidadão remove o próprio favorito');
+reset role;
 
 select * from finish();
 rollback;

@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { exportacoesDe, moduloNaoMigrado } from '../../../scripts/vite-fonte-dados.js';
+import fonteDeDados, { exportacoesDe, moduloNaoMigrado } from '../../../scripts/vite-fonte-dados.js';
 import { erroDoSupabase, armazemDaSessao, definirLembrar, haSessaoSalva } from './cliente';
 import { paraCidadao } from './repos/coletas';
 import { agruparRecebimentos, paraPonto } from './repos/parceiro';
@@ -19,6 +19,19 @@ const nomesDoIndex = [...readFileSync(path.join(REPOS_LOCAIS, 'index.js'), 'utf8
 );
 
 describe('troca de fonte de dados', () => {
+  it('resolve o repositório de favoritos com os caminhos normalizados pelo Vite', async () => {
+    const plugin = fonteDeDados('supabase');
+    const local = path.join(REPOS_LOCAIS, 'favoritos.js').replaceAll('\\', '/');
+    const importador = path.join(REPOS_LOCAIS, 'index.js').replaceAll('\\', '/');
+    const esperado = path.join(AQUI, 'repos', 'favoritos.js').replaceAll('\\', '/');
+    expect(await plugin.resolveId.call({ resolve: async () => ({ id: local }) }, './favoritos', importador, {})).toBe(
+      esperado,
+    );
+    expect(
+      await plugin.resolveId.call({ resolve: async () => ({ id: local }) }, './favoritos', esperado, {}),
+    ).toBeNull();
+  });
+
   it('todo repositório do index tem a versão Supabase (senão o bundle levaria o banco local)', () => {
     expect(nomesDoIndex.length).toBeGreaterThan(20);
     for (const nome of nomesDoIndex) expect(existsSync(path.join(AQUI, 'repos', `${nome}.js`)), nome).toBe(true);

@@ -400,6 +400,11 @@ svg {
 .btn-ghost:hover {
   background: var(--green-50);
 }
+.btn-favorito-ativo {
+  color: var(--danger);
+  border-color: #f0c9c4;
+  background: var(--danger-bg);
+}
 .btn-danger {
   color: var(--danger);
   border-color: #f0c9c4;

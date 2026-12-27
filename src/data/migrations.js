@@ -12,7 +12,7 @@ import { pontosDaColeta } from '../domain/gamificacao';
 import { novoCodigoColeta, novoCodigoEntrega, novoCodigoPessoal } from '../domain/codigos';
 import { analisarMensagem, RESPOSTAS_PADRAO, MENSAGEM_AUSENCIA_PADRAO } from '../domain/chat';
 
-export const VERSAO_ATUAL = 9;
+export const VERSAO_ATUAL = 10;
 
 /** Coleção → chave da sequência de ids (state.seq). */
 const SEQUENCIAS = {
@@ -282,6 +282,13 @@ export const MIGRACOES = [
         destinacoes: 'destinacao',
       }))
         s.seq[chave] = Math.max(s.seq[chave] || 0, maxId(s[colecao]));
+    },
+  },
+  {
+    para: 10,
+    descricao: 'Pontos de coleta favoritos por conta',
+    aplicar(s) {
+      s.favoritos = s.favoritos || [];
     },
   },
 ];

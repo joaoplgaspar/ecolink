@@ -1,11 +1,13 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, LocateFixed, Map as MapIcon, List, MapPin, AlertCircle, Loader2 } from 'lucide-react';
+import { Search, LocateFixed, Map as MapIcon, List, MapPin, AlertCircle, Loader2, Heart } from 'lucide-react';
 import { pontos, bloqueios } from '@/data/repos';
 import { useQuery } from '@/hooks/useQuery';
 import { filtrarPontos, cidadesDe, materiaisDe } from '@/domain/pontos';
 import { statusFuncionamento } from '@/domain/horarios';
-import { PointCard, MaterialTag, EmptyState, Carregando, ErroCarregar } from '@/components/ui.jsx';
+import { PointCard, MaterialTag, EmptyState, Carregando, ErroCarregar, MensagemErro } from '@/components/ui.jsx';
+import BotaoFavorito from '@/components/BotaoFavorito.jsx';
+import { useFavoritos } from '@/hooks/useFavoritos';
 import MapView from '@/components/MapView.jsx';
 import { haversineKm, geocode, getCurrentLocation } from '@/utils/geo';
 import { PUBLICADO } from '@/utils/ambiente';
@@ -16,6 +18,8 @@ export default function Points() {
   const [material, setMaterial] = useState('');
   const [apenasAtivos, setApenasAtivos] = useState(false);
   const [abertosAgora, setAbertosAgora] = useState(false);
+  const [soFavoritos, setSoFavoritos] = useState(false);
+  const favoritos = useFavoritos();
   // Publicado num iframe protegido, o mapa fica sem as imagens das ruas: abre na lista.
   const [view, setView] = useState(PUBLICADO ? 'lista' : 'mapa');
 
@@ -38,6 +42,7 @@ export default function Points() {
     [],
   );
   const todos = useMemo(() => q.data || [], [q.data]);
+  const totalFavoritos = todos.filter((p) => favoritos.ids.has(p.id)).length;
   const cidades = useMemo(() => cidadesDe(todos), [todos]);
   const materiais = useMemo(() => materiaisDe(todos), [todos]);
 
@@ -47,6 +52,7 @@ export default function Points() {
     ativo: apenasAtivos ? true : undefined,
   });
   if (abertosAgora) lista = lista.filter((p) => p.ativo && statusFuncionamento(p).aberto);
+  if (soFavoritos && favoritos.pronto) lista = lista.filter((p) => favoritos.ids.has(p.id));
   if (userLocation) {
     lista = lista
       .map((p) => ({
@@ -180,6 +186,16 @@ export default function Points() {
       </div>
 
       <div className="row between mb-2 wrap" style={{ gap: 10 }}>
+        <button
+          type="button"
+          className={`btn btn-sm ${soFavoritos && favoritos.pronto ? 'btn-favorito-ativo' : ''}`}
+          aria-pressed={soFavoritos && favoritos.pronto}
+          disabled={!favoritos.pronto}
+          onClick={() => setSoFavoritos(!soFavoritos)}
+        >
+          <Heart fill={soFavoritos && favoritos.pronto ? 'currentColor' : 'none'} aria-hidden="true" />
+          Meus favoritos{favoritos.pronto ? ` (${totalFavoritos})` : ''}
+        </button>
         <span className="small muted" aria-live="polite">
           {q.loading ? 'Buscando pontos…' : `${lista.length} ponto(s) encontrado(s)`}
         </span>
@@ -193,16 +209,40 @@ export default function Points() {
         </div>
       </div>
 
+      {favoritos.erro && (
+        <div className="row wrap mb-2" style={{ gap: 8 }}>
+          <MensagemErro erro={favoritos.erro} />
+          {favoritos.erroCarga && (
+            <button type="button" className="btn btn-sm" onClick={favoritos.recarregar}>
+              Recarregar favoritos
+            </button>
+          )}
+        </div>
+      )}
+
       {q.loading ? (
         <Carregando linhas={view === 'mapa' ? 1 : 3} altura={view === 'mapa' ? 440 : 180} rotulo="Carregando pontos…" />
       ) : !q.data ? (
         <ErroCarregar erro={q.error} onTentar={q.refetch} />
+      ) : soFavoritos && favoritos.pronto && lista.length === 0 ? (
+        <EmptyState
+          icon={Heart}
+          title={totalFavoritos === 0 ? 'Nenhum favorito ainda' : 'Nenhum favorito com esses filtros'}
+        >
+          {totalFavoritos === 0
+            ? 'Toque no coração de um ponto para salvá-lo aqui.'
+            : 'Tente alterar os filtros da busca.'}
+          <button type="button" className="btn btn-sm btn-primary mt-2" onClick={() => setSoFavoritos(false)}>
+            Ver todos os pontos
+          </button>
+        </EmptyState>
       ) : view === 'mapa' ? (
         <MapView
           pontos={lista}
           userLocation={userLocation}
           focus={focus}
           onAgendar={(p) => nav(`/agendar/${p.id}`)}
+          renderAcao={(p) => <BotaoFavorito ponto={p} favoritos={favoritos} />}
           height={440}
         />
       ) : lista.length === 0 ? (
@@ -212,7 +252,12 @@ export default function Points() {
       ) : (
         <div className="grid grid-auto">
           {lista.map((p) => (
-            <PointCard key={p.id} ponto={p} distanceKm={p._dist} />
+            <PointCard
+              key={p.id}
+              ponto={p}
+              distanceKm={p._dist}
+              acaoExtra={<BotaoFavorito ponto={p} favoritos={favoritos} compacto />}
+            />
           ))}
         </div>
       )}

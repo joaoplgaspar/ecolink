@@ -35,6 +35,7 @@ export default function MapView({
   selectedId,
   onSelect,
   onAgendar,
+  renderAcao,
   height = 360,
   focus = null,
   zoom = 12,
@@ -85,6 +86,7 @@ export default function MapView({
               <div className="map-popup">
                 <h4>{p.nome}</h4>
                 <div className="pop-city">{p.endereco}</div>
+                {renderAcao && <div className="mb-2">{renderAcao(p)}</div>}
                 {onAgendar && (
                   <button className="btn btn-sm btn-primary" onClick={() => onAgendar(p)}>
                     Agendar aqui

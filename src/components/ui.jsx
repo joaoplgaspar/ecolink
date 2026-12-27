@@ -106,17 +106,20 @@ export function CountUp({ value, decimals = 0, duration = 850, suffix = '' }) {
   );
 }
 
-export function PointCard({ ponto, distanceKm }) {
+export function PointCard({ ponto, distanceKm, acaoExtra }) {
   const rating = ponto.avaliacao || { media: 0, total: 0 };
   return (
     <div className="card card-pad card-hover col" style={{ gap: 10 }}>
       <div className="row between" style={{ alignItems: 'flex-start' }}>
         <h3>{ponto.nome}</h3>
-        {distanceKm != null ? (
-          <span className="distance">
-            <MapPin size={13} /> {formatDistance(distanceKm)}
-          </span>
-        ) : null}
+        <div className="row" style={{ gap: 6 }}>
+          {distanceKm != null && (
+            <span className="distance">
+              <MapPin size={13} /> {formatDistance(distanceKm)}
+            </span>
+          )}
+          {acaoExtra}
+        </div>
       </div>
       <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
         {rating.total > 0 && (
